@@ -132,4 +132,6 @@ const SHAPES = {
 
 ## ライセンス
 
+[MIT](LICENSE) © 2026 torifo
+
 ANIMATION DESIGN STUDY の一部として公開（コピペ自由）。
