@@ -1,11 +1,12 @@
 /* ────────────────────────────────────────────
    A·Sc · Line Draw (scroll-synced SVG stroke)
-   - 図形ライブラリ SHAPES を切り替えられるギャラリー型
    - 各 .ld-path を全長測定し dashoffset を full→0
    - 進捗 = セクションをどれだけスクロールしたか（位置ベース）
    - 並び順に進捗区間を割り当てて順番に描画
-   - ピッカーは SHAPES のキーから自動生成
-   - prefers-reduced-motion なら描画済みで静止
+   - 下に同じ線を薄く敷く（下書き）。0% でも何が描かれるかが見える
+   - 横になぞると、その分だけ頁をスクロールする
+   - ピッカーがあれば、図形ライブラリ SHAPES のキーから札を自動生成。押すと線が走って替わる
+   - prefers-reduced-motion なら何も隠さず、出来上がりの絵のまま
    viewBox 基準は 0 0 800 600。
    ──────────────────────────────────────────── */
 
@@ -69,9 +70,9 @@
       path(star(650, 440, 78, 31, 5), true),
 
     'キューブ':
-      path('M280 240 L540 240 L540 500 L280 500 Z') +
-      path('M190 150 L450 150 L450 410 L190 410 Z') +
-      path('M280 240 L190 150 M540 240 L450 150 M540 500 L450 410 M280 500 L190 410'),
+      path('M315 215 L575 215 L575 475 L315 475 Z') +
+      path('M225 125 L485 125 L485 385 L225 385 Z') +
+      path('M315 215 L225 125 M575 215 L485 125 M575 475 L485 385 M315 475 L225 385'),
 
     'スパイラル':
       path(spiral(400, 300, 3.5, 11)),
@@ -97,82 +98,109 @@
 
   const init = (root) => {
     const svg = root.querySelector('.ld-svg');
-    // ピッカーは root の外（intro など上部）に置いても拾えるよう document も探す
-    const picker = root.querySelector('[data-ld-picker]') || document.querySelector('[data-ld-picker]');
-    const pctEl = root.querySelector('[data-ld-pct]');
-    if (!svg) return;
+    const stage = root.querySelector('.ld-sticky');
+    const fill = root.querySelector('.ld-bar-fill');
+    const pct = root.querySelector('[data-ld-pct]');
+    if (!svg || !stage) return;
+    // ピッカーは部品の中に置くか、外に置いて data-ld-picker="部品の id" で結ぶ
+    const picker = root.querySelector('[data-ld-picker]') ||
+      (root.id && document.querySelector(`[data-ld-picker="${root.id}"]`));
+    let lines = [], top = 0, range = 1, frame = 0;
 
-    let paths = [];
-    let n = 0;
-    let ticking = false;
-    let inView = true;
-
-    const measure = () => {
-      paths = [...svg.querySelectorAll('.ld-path')];
-      n = paths.length;
-      paths.forEach((p) => {
-        const len = p.getTotalLength();
-        p._len = len;
-        p.style.strokeDasharray = `${len}`;
-        p.style.strokeDashoffset = reduce ? '0' : `${len}`;
+    const draw = () => {
+      frame = 0;
+      const progress = clamp((scrollY - top) / range, 0, 1);
+      lines.forEach(({ el, len }, i) => {
+        el.style.strokeDashoffset = (len + 4) * (1 - clamp(progress * lines.length - i, 0, 1));
       });
+      fill?.style.setProperty('--ld-p', progress);
+      if (pct) pct.textContent = `${Math.round(progress * 100)}%`;
+    };
+    const request = () => { frame ||= requestAnimationFrame(draw); };
+
+    const measure = (el) => {
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = `${len} ${len + 9}`;   // 隙間を 9 長くし、始まる前は 4 余分にずらす（丸い線端が点で残らない）
+      return { el, len };
     };
 
-    const update = () => {
-      ticking = false;
-      if (!inView || reduce) return;
-      const rect = root.getBoundingClientRect();
-      const scrollable = root.offsetHeight - window.innerHeight;
-      const progress = clamp(-rect.top / Math.max(1, scrollable), 0, 1);
-      paths.forEach((p, i) => {
-        const local = clamp(progress * n - i, 0, 1);
-        p.style.strokeDashoffset = `${p._len * (1 - local)}`;
-      });
-      root.style.setProperty('--ld-progress', `${(progress * 100).toFixed(1)}%`);
-      if (pctEl) pctEl.textContent = `${Math.round(progress * 100)}%`;
+    // 下書きを敷いてから、線の長さを測って隠す
+    const prepare = () => {
+      if (reduce) return;
+      const draft = document.createElementNS(svg.namespaceURI, 'g');
+      draft.setAttribute('class', 'ld-draft');
+      draft.innerHTML = svg.innerHTML;
+      draft.querySelectorAll(':not(g, .ld-path)').forEach((el) => el.remove());
+      svg.prepend(draft);
+      const all = [...svg.querySelectorAll('.ld-path')].map(measure);
+      lines = all.filter(({ el }) => !draft.contains(el));
+      draw();
+      // 下書きも線も、走って現れる。終わりの姿は、そのときのスクロール位置のまま
+      all.forEach(({ el, len }) =>
+        el.animate([{ strokeDashoffset: len + 4, offset: 0 }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' }));
     };
 
-    const onScroll = () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    };
-
-    const setShape = (name) => {
-      svg.innerHTML = SHAPES[name];   // svg.innerHTML は SVG 名前空間でパースされる
-      measure();
-      update();
-      if (picker) {
-        [...picker.children].forEach((b) =>
-          b.setAttribute('aria-pressed', b.dataset.shape === name ? 'true' : 'false'));
-      }
-    };
-
-    // ピッカー生成
-    const names = Object.keys(SHAPES);
     if (picker) {
-      names.forEach((name) => {
+      const show = (chip) => {
+        svg.innerHTML = SHAPES[chip.textContent];   // svg.innerHTML は SVG 名前空間でパースされる
+        [...picker.children].forEach((b) => b.setAttribute('aria-pressed', b === chip));
+        prepare();
+      };
+      Object.keys(SHAPES).forEach((name) => {
         const b = document.createElement('button');
         b.className = 'ld-chip';
         b.type = 'button';
         b.textContent = name;
-        b.dataset.shape = name;
-        b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => setShape(name));
-        picker.appendChild(b);
+        b.addEventListener('click', () => show(b));
+        picker.append(b);
       });
-    }
+      // ←→ で隣の札へ（↑↓ はスクロール＝描く操作に残す）
+      picker.addEventListener('keydown', (e) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!step) return;
+        const chips = [...picker.children];
+        const next = chips.at((chips.indexOf(e.target) + step) % chips.length);
+        next.focus();
+        next.click();
+      });
+      show(picker.children[0]);
+    } else prepare();
 
-    // 視野外では更新停止
-    const io = new IntersectionObserver(
-      (entries) => { inView = entries[0].isIntersecting; if (inView) onScroll(); },
-      { rootMargin: '0px' }
-    );
-    io.observe(root);
+    if (reduce) return;
+    root.classList.add('is-live');
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    // 位置は、大きさが変わったとき（書体が遅れて届く・画面の向きが変わる）だけ測る
+    const resized = new ResizeObserver(() => {
+      top = root.getBoundingClientRect().top + scrollY;
+      range = Math.max(1, root.offsetHeight - stage.offsetHeight);
+      request();
+    });
+    resized.observe(document.body);
+    resized.observe(stage);
 
-    // 初期図形
-    setShape(names[0]);
+    // 画面の外ではスクロールを聞かない
+    new IntersectionObserver((entries) => {
+      const listen = entries.at(-1).isIntersecting ? addEventListener : removeEventListener;
+      listen('scroll', request, { passive: true });
+      request();
+    }).observe(root);
+
+    // 横になぞった分だけ頁をスクロールする（縦の流しは touch-action でブラウザに任せる）
+    stage.addEventListener('pointerdown', (down) => {
+      if (down.button || !down.isPrimary || down.target.closest('a, button')) return;
+      const from = scrollY;
+      const width = svg.getBoundingClientRect().width;
+      const end = new AbortController();
+      const { signal } = end;
+      let dragging = false;
+      addEventListener('pointermove', (move) => {
+        const dx = move.clientX - down.clientX;
+        dragging ||= Math.abs(dx) > 8;
+        if (!dragging) return;
+        scrollTo({ top: clamp(from + (dx / width) * range, Math.min(from, top), Math.max(from, top + range)), behavior: 'instant' });
+      }, { signal });
+      ['pointerup', 'pointercancel'].forEach((type) => addEventListener(type, () => end.abort(), { signal }));
+    });
   };
 
   document.querySelectorAll('[data-line-draw]').forEach(init);

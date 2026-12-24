@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ライン描画スクロール — Animation Studies</title>
   <meta name="description" content="スクロール進捗に同期して SVG ストロークが順に描かれる演出。Apple 製品ページ / Codrops 風。" />
+  <meta name="theme-color" content="#f4f3ee" />
+  <link rel="canonical" href="https://torifo.github.io/animation-line-draw/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 24 24'><path fill='%23f4f3ee' d='M-3-3h24v24H-3z'/><path stroke='%230a0a0a' stroke-width='3' stroke-dasharray='3 2' d='M0 1.5h18M0 6.5h18M0 11.5h18M0 16.5h18'/><path fill='%23ff2d55' d='M4 -1h5v5h-5z'/></svg>" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ライン描画スクロール — Animation Studies" />
+  <meta property="og:description" content="スクロール進捗に同期して SVG ストロークが順に描かれる演出。Apple 製品ページ / Codrops 風。" />
+  <meta property="og:url" content="https://torifo.github.io/animation-line-draw/" />
+  <meta property="og:image" content="https://torifo.github.io/animation-line-draw/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ライン描画スクロール — Animation Studies" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,41 +24,56 @@
 </head>
 <body>
 
+<a class="skip" href="#main">本文へ</a>
 <header class="site">
-  <a class="back" href="../">
-    <span class="arrow">←</span>
-    <span>ANIMATION · INDEX</span>
-  </a>
+  <button class="back" type="button" popovertarget="anim-index">
+    <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-dasharray="3 2" d="M0 1.5h18M0 6.5h18M0 11.5h18M0 16.5h18"/><path class="here" d="M4 -1h5v5h-5z"/></svg>
+    <span><span class="wide">ANIMATION · </span>INDEX</span>
+  </button>
   <span class="cell-marker">LINE DRAW</span>
+  <nav id="anim-index" class="anim-index" popover aria-label="16 の習作">
+    <div class="use" aria-hidden="true"><span></span><span>はじまり</span><span>スクロール</span><span>ホバー</span><span>切り替え</span></div>
+    <div class="row"><b>幾何学</b><ul><li><a href="https://torifo.github.io/animation-grid-reveal/">グリッドリビール</a></li><li><a href="https://torifo.github.io/animation-line-draw/" aria-current="page">ライン描画</a></li><li><a href="https://torifo.github.io/animation-rect-ripple/">矩形リップル</a></li><li><a href="https://torifo.github.io/animation-iris-shutter/">アイリス遷移</a></li></ul></div>
+    <div class="row"><b>流体</b><ul><li><a href="https://torifo.github.io/animation-blob-morph/">ブロブ変形</a></li><li><a href="https://torifo.github.io/animation-wave-parallax/">波のパララックス</a></li><li><a href="https://torifo.github.io/animation-liquid-cursor/">液体カーソル</a></li><li><a href="https://torifo.github.io/animation-fluid-mask/">流体マスク</a></li></ul></div>
+    <div class="row"><b>文字</b><ul><li><a href="https://torifo.github.io/animation-letter-split/">文字の組み上げ</a></li><li><a href="https://torifo.github.io/animation-scroll-type/">拡縮タイポ</a></li><li><a href="https://torifo.github.io/animation-text-shuffle/">文字シャッフル</a></li><li><a href="https://torifo.github.io/animation-page-swipe/">頁名スワイプ</a></li></ul></div>
+    <div class="row"><b>立体</b><ul><li><a href="https://torifo.github.io/animation-card-rotate/">カード回転</a></li><li><a href="https://torifo.github.io/animation-layered-parallax/">重なる層</a></li><li><a href="https://torifo.github.io/animation-tilt-card/">ティルト</a></li><li><a href="https://torifo.github.io/animation-camera-dive/">カメラ遷移</a></li></ul></div>
+  </nav>
 </header>
 
-<main>
+<main id="main">
 
   <!-- ─── intro ─── -->
   <section class="intro">
     <span class="kicker">DESIGN STUDY · ANIMATION</span>
     <h1>スクロールで<br>線が描かれる。</h1>
-    <p class="lead">まず描く図形を選んでから下へスクロール。進捗に同期して SVG のストロークが順に引かれ、上へ戻すと逆再生で消える。進捗＝スクロール位置なので、途中で止めれば描きかけのまま留まる。</p>
-    <div class="ld-pick-wrap">
-      <span class="ld-pick-label">SHAPE — 図形を選ぶ</span>
-      <div class="ld-picker" data-ld-picker aria-label="図形を選択"></div>
-    </div>
-    <span class="scroll-cue">SCROLL ↓</span>
+    <p class="lead">下へ<wbr>スクロールすると、進捗に<wbr>同期して SVG の<wbr>ストロークが<wbr>順に引かれ、上へ戻すと<wbr>逆再生で消える。<span>進捗＝スクロール位置</span><wbr>なので、途中で<wbr>止めれば<wbr>描きかけの<wbr>まま<wbr>留まる。絵を<wbr>横に<wbr>なぞっても<wbr>描け、図形は<wbr>絵の<wbr>すぐ下で<wbr>いつでも<wbr>替えられる。</p>
+    <span class="scroll-cue">SCROLL <span aria-hidden="true">↓</span></span>
   </section>
 
   <!-- ─── The Reusable Component ─── -->
   <section class="line-draw" data-line-draw>
     <div class="ld-sticky">
-      <svg class="ld-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-      <div class="ld-bar"><span class="ld-bar-fill"></span></div>
-      <span class="ld-pct" data-ld-pct>0%</span>
+      <!-- 図形の座標は 0 0 800 600 基準。viewBox でまわりの余白を切り、大きく見せている -->
+      <svg class="ld-svg" viewBox="70 25 660 550" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle class="ld-path" cx="400" cy="300" r="230"/>
+        <path class="ld-path" d="M400 60 L640 300 L400 540 L160 300 Z"/>
+        <path class="ld-path" d="M100 300 L700 300"/>
+        <path class="ld-path" d="M400 40 L400 560"/>
+        <circle class="ld-path ld-accent" cx="400" cy="300" r="96"/>
+      </svg>
+      <div class="ld-pick-wrap">
+        <span class="ld-pick-label">SHAPE — 図形を選ぶ</span>
+        <div class="ld-picker" data-ld-picker role="group" aria-label="図形を選択"></div>
+      </div>
+      <div class="ld-bar" aria-hidden="true"><span class="ld-bar-fill"></span></div>
+      <span class="ld-pct" data-ld-pct aria-hidden="true">0%</span>
     </div>
   </section>
 
   <!-- ─── after ─── -->
   <section class="after">
-    <h2>線が引き終わった。</h2>
-    <p>SVG の各要素の全長を <code>getTotalLength()</code> で測り、<code>stroke-dashoffset</code> をスクロール進捗で 0 まで詰めるだけ。要素を並べた順に区間を割り当てて、順番に描かれる。</p>
+    <h2>線を引き終わった。</h2>
+    <p>SVG の各要素の<wbr>全長を <code>getTotalLength()</code> で測り、<code>stroke-dashoffset</code> を<wbr>スクロール進捗で 0 まで<wbr>詰めるだけ。要素を<wbr>並べた順に<wbr>区間を<wbr>割り当てて、順番に<wbr>描かれる。</p>
   </section>
 
   <!-- ─── Usage notes ─── -->
@@ -60,26 +87,28 @@
       <div class="note">
         <span class="note-no">01</span>
         <h3>2 ファイルをコピー</h3>
-        <p>本ディレクトリの <code>style.css</code> と <code>script.js</code> を移植先にコピー。外部依存ゼロ。</p>
+        <p>本ディレクトリの <code>style.css</code> の <code>COMPONENT</code> の<wbr>区間と <code>script.js</code> を<wbr>移植先に<wbr>コピー。外部依存ゼロ。</p>
       </div>
       <div class="note">
         <span class="note-no">02</span>
         <h3>マークアップ</h3>
-        <p>背の高い <code>.line-draw[data-line-draw]</code> の中に <code>.ld-sticky</code>（sticky）と <code>&lt;svg&gt;</code> を置き、描きたい線に <code>class="ld-path"</code> を付ける（<code>path</code> でも <code>circle</code> でも可）。</p>
+        <p><code>.line-draw[data-line-draw]</code> の<wbr>中に <code>.ld-sticky</code>（sticky）と <code>&lt;svg&gt;</code> を<wbr>置き、描きたい<wbr>線に <code>class="ld-path"</code> を<wbr>付ける<wbr>（<code>path</code> でも <code>circle</code> でも<wbr>可）。薄い<wbr>下書きは<wbr>自動で<wbr>敷かれる。</p>
       </div>
       <div class="note">
         <span class="note-no">03</span>
         <h3>図形を切り替え</h3>
-        <p><code>script.js</code> の <code>SHAPES</code> に図形を登録すると、ピッカーが自動生成される。多角形・スパイラルは <code>polygon()</code> / <code>spiral()</code> ヘルパーでパラメトリック生成。切り替えると現在のスクロール進捗で再描画される。</p>
+        <p><code>script.js</code> の <code>SHAPES</code> に<wbr>図形を<wbr>登録すると、ピッカーが<wbr>自動生成される。多角形・<wbr>スパイラルは <code>polygon()</code> / <code>spiral()</code> ヘルパーで<wbr>パラメトリック生成。切り替えると<wbr>現在の<wbr>スクロール進捗で<wbr>再描画される。</p>
       </div>
     </div>
 
     <h3 class="sub-h">カスタマイズ可能な CSS 変数</h3>
     <div class="vars">
-      <div class="var"><code>--ld-stroke</code><span>線の色</span><em>#0a0a0a</em></div>
-      <div class="var"><code>--ld-accent</code><span><code>.ld-accent</code> を付けた線の色</span><em>#ff2d55</em></div>
-      <div class="var"><code>--ld-width</code><span>線の太さ</span><em>2</em></div>
-      <div class="var"><code>--ld-scroll</code><span>描画に使うスクロール区間（セクション高さ）</span><em>260vh</em></div>
+      <div class="var"><code>--ld-stroke</code><span>線の<wbr>色</span><em>#0a0a0a</em></div>
+      <div class="var"><code>--ld-accent</code><span><code>.ld-accent</code> を<wbr>付けた<wbr>線の<wbr>色</span><em>#ff2d55</em></div>
+      <div class="var"><code>--ld-draft</code><span>下書きの<wbr>線の<wbr>色（<code>transparent</code> で<wbr>消える）</span><em>#b3afa0</em></div>
+      <div class="var"><code>--ld-width</code><span>線の<wbr>太さ</span><em>2</em></div>
+      <div class="var"><code>--ld-scroll</code><span>描画に<wbr>使う<wbr>スクロール区間（節の<wbr>高さ）</span><em>260vh</em></div>
+      <div class="var"><code>--ld-top</code><span>画面の<wbr>上に<wbr>固定した<wbr>帯の<wbr>高さ</span><em>0px</em></div>
     </div>
   </section>
 
@@ -87,7 +116,7 @@
 
 <footer>
   <span>© 2026 ANIMATION DESIGN STUDY</span>
-  <a href="../">← INDEX</a>
+  <a href="https://torifo.github.io/animation-rect-ripple/">次の習作：矩形リップル<span aria-hidden="true"> →</span></a>
 </footer>
 
 <script src="./script.js"></script>
